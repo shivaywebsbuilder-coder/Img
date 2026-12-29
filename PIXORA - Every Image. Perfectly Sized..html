@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIXORA — Every Image. Perfectly Sized.</title>
+  <meta name="description" content="Resize, Compress and Convert Images Online for Free. 100% browser-based Canvas processing with zero server uploads." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ======================================================================
+       1. DESIGN TOKENS & RESET
+       ====================================================================== */
+    :root {
+      --bg-white: #ffffff;
+      --bg-soft: #f8fafc;
+      --bg-muted: #f1f5f9;
+      --navy: #0f172a;
+      --navy-soft: #1e293b;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --violet: #7c3aed;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 40px rgba(37, 99, 235, 0.12);
+      --gradient: linear-gradient(135deg, var(--blue), var(--violet));
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-white);
+      color: var(--navy);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* ======================================================================
+       2. NAVBAR
+       ====================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand-accent {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--navy-soft);
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--blue);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--gradient);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.95;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-secondary {
+      background: var(--bg-white);
+      color: var(--navy);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-soft);
+      border-color: #cbd5e1;
+    }
+
+    .btn-sm {
+      padding: 0.48rem 0.9rem;
+      font-size: 0.82rem;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.65rem;
+      color: var(--navy);
+      cursor: pointer;
+      font-size: 1.15rem;
+    }
+
+    .mobile-menu {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: var(--bg-white);
+      padding: 1rem 1.25rem 1.25rem;
+    }
+
+    .mobile-menu.open {
+      display: block;
+    }
+
+    .mobile-menu a {
+      display: block;
+      padding: 0.6rem 0;
+      font-weight: 600;
+      color: var(--navy-soft);
+      border-bottom: 1px solid var(--bg-muted);
+    }
+
+    /* ======================================================================
+       3. HERO & UPLOAD DROPZONE
+       ====================================================================== */
+    main {
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      padding: 4.5rem 0 4rem;
+      text-align: center;
+      background: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.08), rgba(124, 58, 237, 0.04) 40%, transparent 72%);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #eff6ff;
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 0.3rem 0.85rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--navy);
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .hero-gradient {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p.subtitle {
+      font-size: clamp(1rem, 2.2vw, 1.25rem);
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 1rem auto 2.25rem;
+    }
+
+    .dropzone {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--bg-white);
+      border: 2px dashed #cbd5e1;
+      border-radius: var(--radius-lg);
+      padding: 3rem 1.5rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--blue);
+      background: #eff6ff;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .dropzone-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 1rem;
+      border-radius: 16px;
+      background: var(--gradient);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+    }
+
+    .dropzone h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .dropzone p {
+      font-size: 0.88rem;
+      color: var(--text-light);
+      margin-bottom: 1.25rem;
+    }
+
+    .quick-picker {
+      max-width: 720px;
+      margin: 1.5rem auto 0;
+      background: var(--bg-white);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-md);
+      text-align: left;
+      display: none;
+    }
+
+    .quick-picker.show {
+      display: block;
+    }
+
+    .quick-picker-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    .quick-picker-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .quick-picker-meta img {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .quick-tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .hero-note {
+      margin-top: 1.2rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-light);
+    }
+
+    /* ======================================================================
+       4. HOMEPAGE SECTIONS (TOOLS, HOW IT WORKS, WHY, FAQ)
+       ====================================================================== */
+    .section {
+      padding: 4.5rem 0;
+    }
+
+    .section-soft {
+      background: var(--bg-soft);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 2.75rem;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      font-size: 0.98rem;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .tool-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-4px);
+      border-color: #93c5fd;
+      box-shadow: var(--shadow-md);
+    }
+
+    .tool-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--gradient);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .tool-card h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .tool-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .tool-link {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .info-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.6rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--gradient);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .info-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .info-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .faq-list {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .faq-item {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .faq-q {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .faq-a {
+      display: none;
+      padding: 0 1.25rem 1.15rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--bg-muted);
+      padding-top: 0.85rem;
+    }
+
+    .faq-item.open .faq-a {
+      display: block;
+    }
+
+    /* ======================================================================
+       5. TOOL WORKSPACE LAYOUT
+       ====================================================================== */
+    .tool-page {
+      padding: 2.5rem 0 4.5rem;
+    }
+
+    .tool-header {
+      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .back-link {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 0.4rem;
+      cursor: pointer;
+    }
+
+    .tool-header h1 {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .tool-header p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 0.2rem;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.4rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .preview-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .preview-box canvas, .preview-box img {
+      max-width: 100%;
+      max-height: 440px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--navy-soft);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      color: var(--navy);
+      background: #fff;
+    }
+
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--navy-soft);
+      cursor: pointer;
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .pill {
+      padding: 0.42rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--navy-soft);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill.active, .pill:hover {
+      background: #eff6ff;
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .stats-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      font-size: 0.84rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stat-saved {
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    .error-banner {
+      display: none;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-top: 0.75rem;
+    }
+
+    .error-banner.show {
+      display: block;
+    }
+
+    /* Bulk Queue */
+    .bulk-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .bulk-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bulk-card-top {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .bulk-card img {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .bulk-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bulk-meta {
+      font-size: 0.76rem;
+      color: var(--text-light);
+    }
+
+    /* ======================================================================
+       6. FOOTER & MODAL
+       ====================================================================== */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-white);
+      padding: 3rem 0 1.75rem;
+      margin-top: auto;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1.6fr 1fr;
+      gap: 2rem;
+    }
+
+    footer h4 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--navy);
+      margin-bottom: 0.85rem;
+    }
+
+    .footer-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+    }
+
+    .footer-links a, .footer-btn {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .footer-links a:hover, .footer-btn:hover {
+      color: var(--blue);
+    }
+
+    .footer-bottom {
+      margin-top: 2.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--bg-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 1.25rem;
+    }
+
+    .modal pre {
+      background: var(--navy);
+      color: #f1f5f9;
+      padding: 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      overflow-x: auto;
+      max-height: 300px;
+      margin: 0.85rem 0;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+      .mobile-toggle {
+        display: inline-block;
+      }
+      .hero {
+        padding: 3rem 0 2.75rem;
+      }
+      .dropzone {
+        padding: 2.25rem 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       HEADER / STICKY NAVIGATION
+       ====================================================================== -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand" aria-label="PIXORA Home">
+        <span class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="12" height="12" rx="2.5"></rect>
+            <path d="M9 19v1a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1"></path>
+          </svg>
+        </span>
+        <span>PIX<span class="brand-accent">ORA</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#resizer">Resizer</a>
+        <a href="#compressor">Compressor</a>
+        <a href="#converter">Converter</a>
+        <a href="#cropper">Cropper</a>
+        <a href="#passport">Passport</a>
+        <a href="#social">Social</a>
+        <a href="#bulk">Bulk</a>
+      </nav>
+
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle Menu">☰</button>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#home">Home</a>
+      <a href="#resizer">Image Resizer</a>
+      <a href="#compressor">Image Compressor</a>
+      <a href="#converter">Image Converter</a>
+      <a href="#cropper">Image Cropper</a>
+      <a href="#passport">Passport Photo Resizer</a>
+      <a href="#social">Social Media Resizer</a>
+      <a href="#bulk">Bulk Image Resizer</a>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       MAIN APPLICATION VIEWS
+       ====================================================================== -->
+  <main>
+
+    <!-- 1. HOMEPAGE VIEW (#home) -->
+    <section id="view-home" class="view-section active">
+      <div class="hero">
+        <div class="container">
+          <div class="badge">🔒 100% Client-Side HTML5 Canvas Processing</div>
+          <h1>Make Every Image <span class="hero-gradient">Perfect.</span></h1>
+          <p class="subtitle">Resize, Compress and Convert Images Online for Free.</p>
+
+          <div class="dropzone" id="heroDropzone">
+            <input type="file" id="heroFileInput" accept="image/jpeg,image/png,image/webp" hidden />
+            <div class="dropzone-icon">↑</div>
+            <h3>Drag &amp; drop your image here</h3>
+            <p>Supports JPG, PNG, and WebP • Processed privately in your browser</p>
+            <button type="button" class="btn btn-primary" id="heroBrowseBtn">Browse Images</button>
+          </div>
+          <div class="error-banner" id="heroError" style="max-width:720px;margin:0.75rem auto 0;"></div>
+
+          <div class="quick-picker" id="quickPicker">
+            <div class="quick-picker-header">
+              <div class="quick-picker-meta">
+                <img id="quickThumb" src="" alt="Uploaded preview" />
+                <div>
+                  <div id="quickName" style="font-weight:700;font-size:0.9rem;"></div>
+                  <div id="quickInfo" style="font-size:0.78rem;color:var(--text-light);"></div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="quickClose">✕</button>
+            </div>
+            <div style="font-size:0.76rem;font-weight:700;color:var(--text-light);text-transform:uppercase;margin-bottom:0.6rem;">Open this image in:</div>
+            <div class="quick-tools-grid">
+              <button class="btn btn-secondary btn-sm" onclick="openSharedIn('#resizer')">Image Resizer</button>
+              <button class="btn btn-secondary btn-sm" onclick="openSharedIn('#compressor')">Compressor</button>
+              <button class="btn btn-secondary btn-sm" onclick="openSharedIn('#converter')">Converter</button>
+              <button class="btn btn-secondary btn-sm" onclick="openSharedIn('#cropper')">Cropper</button>
+              <button class="btn btn-secondary btn-sm" onclick="openSharedIn('#passport')">Passport Photo</button>
+              <button class="btn btn-secondary btn-sm" onclick="openSharedIn('#social')">Social Media</button>
+            </div>
+          </div>
+
+          <p class="hero-note">Every Image. Perfectly Sized. • No Backend • No Sign-Up Required</p>
+        </div>
+      </div>
+
+      <!-- Popular Tools -->
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Popular Tools</h2>
+            <p>Choose a tool below to edit your images instantly inside your browser.</p>
+          </div>
+          <div class="tools-grid">
+            <a href="#resizer" class="tool-card">
+              <div><div class="tool-icon">↔</div><h3>Image Resizer</h3><p>Custom width and height with aspect ratio lock and live preview.</p></div>
+              <span class="tool-link">Open Tool →</span>
+            </a>
+            <a href="#compressor" class="tool-card">
+              <div><div class="tool-icon">⤓</div><h3>Image Compressor</h3><p>Reduce KB/MB file size with a quality slider and live comparison.</p></div>
+              <span class="tool-link">Open Tool →</span>
+            </a>
+            <a href="#converter" class="tool-card">
+              <div><div class="tool-icon">⇄</div><h3>Image Converter</h3><p>Convert between JPG, PNG, and WebP formats instantaneously.</p></div>
+              <span class="tool-link">Open Tool →</span>
+            </a>
+            <a href="#cropper" class="tool-card">
+              <div><div class="tool-icon">⬒</div><h3>Image Cropper</h3><p>Crop with Square, Portrait, Landscape presets and custom coordinates.</p></div>
+              <span class="tool-link">Open Tool →</span>
+            </a>
+            <a href="#passport" class="tool-card">
+              <div><div class="tool-icon">🪪</div><h3>Passport Photo Resizer</h3><p>India, US, UK, Schengen 300 DPI presets with background fill.</p></div>
+              <span class="tool-link">Open Tool →</span>
+            </a>
+            <a href="#social" class="tool-card">
+              <div><div class="tool-icon">📱</div><h3>Social Media Resizer</h3><p>One-click sizes for Instagram, Facebook, YouTube, and WhatsApp.</p></div>
+              <span class="tool-link">Open Tool →</span>
+            </a>
+            <a href="#bulk" class="tool-card">
+              <div><div class="tool-icon">⧉</div><h3>Bulk Image Resizer</h3><p>Upload multiple images, batch resize them, and download individually.</p></div>
+              <span class="tool-link">Open Tool →</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works -->
+      <section class="section section-soft">
+        <div class="container">
+          <div class="section-head">
+            <h2>How It Works</h2>
+            <p>Three fast steps with complete privacy.</p>
+          </div>
+          <div class="grid-3">
+            <div class="info-card">
+              <div class="step-num">01</div>
+              <h3>Select Your Image</h3>
+              <p>Upload a JPG, PNG, or WebP file directly from your phone or computer.</p>
+            </div>
+            <div class="info-card">
+              <div class="step-num">02</div>
+              <h3>Customize Settings</h3>
+              <p>Adjust dimensions, compression quality, crop box, or platform presets live.</p>
+            </div>
+            <div class="info-card">
+              <div class="step-num">03</div>
+              <h3>Download Immediately</h3>
+              <p>Save your processed image straight from the HTML5 Canvas API with no watermarks.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Why Choose PIXORA -->
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Why Choose PIXORA</h2>
+            <p>Built for speed, simplicity, and total privacy.</p>
+          </div>
+          <div class="grid-4">
+            <div class="info-card"><h3>100% Private</h3><p>Every image stays on your device. Nothing is ever uploaded to a server.</p></div>
+            <div class="info-card"><h3>Zero Storage</h3><p>No backend database, no tracking cookies, and no file retention.</p></div>
+            <div class="info-card"><h3>Fast &amp; Free</h3><p>Powered directly by native browser Canvas rendering with instant results.</p></div>
+            <div class="info-card"><h3>No Sign-Up</h3><p>Open any tool and start editing right away without creating an account.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="section section-soft">
+        <div class="container">
+          <div class="section-head">
+            <h2>Frequently Asked Questions</h2>
+          </div>
+          <div class="faq-list">
+            <div class="faq-item open">
+              <button class="faq-q" onclick="toggleFaq(this)"><span>Are my images uploaded to any server?</span><span>▾</span></button>
+              <div class="faq-a">No. All 7 tools run 100% inside your browser using the HTML5 Canvas API. Your files never leave your device.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)"><span>Which formats are supported?</span><span>▾</span></button>
+              <div class="faq-a">PIXORA supports JPG/JPEG, PNG, and WebP images for uploading, resizing, compressing, cropping, and converting.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)"><span>Does PIXORA work on mobile devices?</span><span>▾</span></button>
+              <div class="faq-a">Yes. The layout is fully responsive and works smoothly on mobile phones, tablets, and desktop browsers.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)"><span>Is it really free with no login?</span><span>▾</span></button>
+              <div class="faq-a">Yes. Every feature—including Bulk Resize and Passport Photo presets—is completely free with no account required.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- 2. IMAGE RESIZER (#resizer) -->
+    <section id="view-resizer" class="view-section tool-page">
+      <div class="container">
+        <div class="tool-header">
+          <div>
+            <a href="#home" class="back-link">← Back to Home</a>
+            <h1>Image Resizer</h1>
+            <p>Resize images to custom pixel dimensions while maintaining aspect ratio.</p>
+          </div>
+          <label class="btn btn-secondary btn-sm">Upload Image<input type="file" id="resizerFile" accept="image/jpeg,image/png,image/webp" hidden /></label>
+        </div>
+        <div class="error-banner" id="resizerError"></div>
+        <div class="workspace">
+          <div class="panel">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Width (px)</label>
+                <input type="number" id="resizeW" class="input" min="1" max="10000" value="800" />
+              </div>
+              <div class="form-group">
+                <label>Height (px)</label>
+                <input type="number" id="resizeH" class="input" min="1" max="10000" value="600" />
+              </div>
+            </div>
+            <label class="checkbox-row"><input type="checkbox" id="resizeLock" checked /> Maintain Aspect Ratio</label>
+            <div class="form-group">
+              <label>Output Format</label>
+              <select id="resizeFormat" class="select">
+                <option value="image/jpeg">JPEG (.jpg)</option>
+                <option value="image/png">PNG (.png)</option>
+                <option value="image/webp">WebP (.webp)</option>
+              </select>
+            </div>
+            <div class="stats-box" id="resizeStats">
+              <div class="stat-row"><span>Original Size</span><strong id="resizeOrigDim">—</strong></div>
+              <div class="stat-row"><span>New Size</span><strong id="resizeNewDim">—</strong></div>
+            </div>
+            <button class="btn btn-primary btn-block" id="resizeDownload">Download Resized Image</button>
+          </div>
+          <div class="preview-box">
+            <canvas id="resizerCanvas"></canvas>
+            <p id="resizerPlaceholder" style="color:var(--text-light);font-size:0.9rem;">Upload an image to see a live preview.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. IMAGE COMPRESSOR (#compressor) -->
+    <section id="view-compressor" class="view-section tool-page">
+      <div class="container">
+        <div class="tool-header">
+          <div>
+            <a href="#home" class="back-link">← Back to Home</a>
+            <h1>Image Compressor</h1>
+            <p>Reduce image file size in KB or MB with a live quality slider.</p>
+          </div>
+          <label class="btn btn-secondary btn-sm">Upload Image<input type="file" id="compFile" accept="image/jpeg,image/png,image/webp" hidden /></label>
+        </div>
+        <div class="error-banner" id="compError"></div>
+        <div class="workspace">
+          <div class="panel">
+            <div class="form-group">
+              <label>Quality: <span id="compQualityLabel">75%</span></label>
+              <input type="range" id="compQuality" min="10" max="100" value="75" style="width:100%;accent-color:var(--violet);" />
+            </div>
+            <div class="form-group">
+              <label>Output Format</label>
+              <select id="compFormat" class="select">
+                <option value="image/jpeg">JPEG (.jpg)</option>
+                <option value="image/webp">WebP (.webp)</option>
+              </select>
+            </div>
+            <div class="stats-box">
+              <div class="stat-row"><span>Original File Size</span><strong id="compOrigSize">—</strong></div>
+              <div class="stat-row"><span>Compressed Size</span><strong id="compNewSize">—</strong></div>
+              <div class="stat-row"><span>Size Reduction</span><span class="stat-saved" id="compSaved">—</span></div>
+            </div>
+            <button class="btn btn-primary btn-block" id="compDownload">Download Compressed Image</button>
+          </div>
+          <div class="preview-box">
+            <img id="compPreview" alt="Compressed preview" style="display:none;" />
+            <p id="compPlaceholder" style="color:var(--text-light);font-size:0.9rem;">Upload an image to compress and compare sizes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. IMAGE CONVERTER (#converter) -->
+    <section id="view-converter" class="view-section tool-page">
+      <div class="container">
+        <div class="tool-header">
+          <div>
+            <a href="#home" class="back-link">← Back to Home</a>
+            <h1>Image Converter</h1>
+            <p>Convert between JPG, PNG, and WebP formats directly in your browser.</p>
+          </div>
+          <label class="btn btn-secondary btn-sm">Upload Image<input type="file" id="convFile" accept="image/jpeg,image/png,image/webp" hidden /></label>
+        </div>
+        <div class="error-banner" id="convError"></div>
+        <div class="workspace">
+          <div class="panel">
+            <div class="form-group">
+              <label>Target Format</label>
+              <select id="convFormat" class="select">
+                <option value="image/png">PNG (.png)</option>
+                <option value="image/jpeg">JPG (.jpg)</option>
+                <option value="image/webp">WebP (.webp)</option>
+              </select>
+            </div>
+            <div class="stats-box">
+              <div class="stat-row"><span>Source Format</span><strong id="convSrcFmt">—</strong></div>
+              <div class="stat-row"><span>Converted Size</span><strong id="convNewSize">—</strong></div>
+            </div>
+            <button class="btn btn-primary btn-block" id="convDownload">Download Converted Image</button>
+          </div>
+          <div class="preview-box">
+            <img id="convPreview" alt="Converted preview" style="display:none;" />
+            <p id="convPlaceholder" style="color:var(--text-light);font-size:0.9rem;">Upload an image to convert its format.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. IMAGE CROPPER (#cropper) -->
+    <section id="view-cropper" class="view-section tool-page">
+      <div class="container">
+        <div class="tool-header">
+          <div>
+            <a href="#home" class="back-link">← Back to Home</a>
+            <h1>Image Cropper</h1>
+            <p>Crop with Square, Portrait, Landscape presets or exact pixel values.</p>
+          </div>
+          <label class="btn btn-secondary btn-sm">Upload Image<input type="file" id="cropFile" accept="image/jpeg,image/png,image/webp" hidden /></label>
+        </div>
+        <div class="error-banner" id="cropError"></div>
+        <div class="workspace">
+          <div class="panel">
+            <div class="form-group">
+              <label>Aspect Ratio Preset</label>
+              <div class="preset-pills" id="cropPresets">
+                <button type="button" class="pill active" data-ratio="free">Free</button>
+                <button type="button" class="pill" data-ratio="1:1">1:1 Square</button>
+                <button type="button" class="pill" data-ratio="4:5">4:5 Portrait</button>
+                <button type="button" class="pill" data-ratio="16:9">16:9 Landscape</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>X Offset (px)</label><input type="number" id="cropX" class="input" min="0" value="0" /></div>
+              <div class="form-group"><label>Y Offset (px)</label><input type="number" id="cropY" class="input" min="0" value="0" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Width (px)</label><input type="number" id="cropW" class="input" min="10" value="300" /></div>
+              <div class="form-group"><label>Height (px)</label><input type="number" id="cropH" class="input" min="10" value="300" /></div>
+            </div>
+            <button class="btn btn-primary btn-block" id="cropDownload">Download Cropped Image</button>
+          </div>
+          <div class="preview-box">
+            <canvas id="cropCanvas"></canvas>
+            <p id="cropPlaceholder" style="color:var(--text-light);font-size:0.9rem;">Upload an image to preview the crop area.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PASSPORT PHOTO RESIZER (#passport) -->
+    <section id="view-passport" class="view-section tool-page">
+      <div class="container">
+        <div class="tool-header">
+          <div>
+            <a href="#home" class="back-link">← Back to Home</a>
+            <h1>Passport Photo Resizer</h1>
+            <p>Standard 300 DPI passport photo presets with background color fill.</p>
+          </div>
+          <label class="btn btn-secondary btn-sm">Upload Photo<input type="file" id="passFile" accept="image/jpeg,image/png,image/webp" hidden /></label>
+        </div>
+        <div class="error-banner" id="passError"></div>
+        <div class="workspace">
+          <div class="panel">
+            <div class="form-group">
+              <label>Passport Preset</label>
+              <select id="passPreset" class="select">
+                <option value="413x531">India (35×45 mm @300dpi — 413×531 px)</option>
+                <option value="600x600">US (2×2 in @300dpi — 600×600 px)</option>
+                <option value="413x531">UK (35×45 mm @300dpi — 413×531 px)</option>
+                <option value="413x531">Schengen (35×45 mm @300dpi — 413×531 px)</option>
+                <option value="custom">Custom Dimensions</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Width (px)</label><input type="number" id="passW" class="input" value="413" min="50" /></div>
+              <div class="form-group"><label>Height (px)</label><input type="number" id="passH" class="input" value="531" min="50" /></div>
+            </div>
+            <div class="form-group">
+              <label>Background Fill Color</label>
+              <input type="color" id="passBg" value="#ffffff" style="width:100%;height:38px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;" />
+            </div>
+            <button class="btn btn-primary btn-block" id="passDownload">Download Passport Photo</button>
+          </div>
+          <div class="preview-box">
+            <canvas id="passCanvas"></canvas>
+            <p id="passPlaceholder" style="color:var(--text-light);font-size:0.9rem;">Upload a portrait photo to preview.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SOCIAL MEDIA RESIZER (#social) -->
+    <section id="view-social" class="view-section tool-page">
+      <div class="container">
+        <div class="tool-header">
+          <div>
+            <a href="#home" class="back-link">← Back to Home</a>
+            <h1>Social Media Image Resizer</h1>
+            <p>Resize for Instagram, Facebook, YouTube, and WhatsApp in one click.</p>
+          </div>
+          <label class="btn btn-secondary btn-sm">Upload Image<input type="file" id="socialFile" accept="image/jpeg,image/png,image/webp" hidden /></label>
+        </div>
+        <div class="error-banner" id="socialError"></div>
+        <div class="workspace">
+          <div class="panel">
+            <div class="form-group">
+              <label>Platform Preset</label>
+              <select id="socialPreset" class="select">
+                <option value="1080x1080">Instagram Post (1080×1080)</option>
+                <option value="1080x1920">Instagram Story (1080×1920)</option>
+                <option value="1200x630">Facebook Post (1200×630)</option>
+                <option value="820x312">Facebook Cover (820×312)</option>
+                <option value="1280x720">YouTube Thumbnail (1280×720)</option>
+                <option value="500x500">WhatsApp DP (500×500)</option>
+                <option value="1080x1920">WhatsApp Status (1080×1920)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Fit Mode</label>
+              <div class="preset-pills" id="socialFitPills">
+                <button type="button" class="pill active" data-fit="cover">Cover (Crop to fill)</button>
+                <button type="button" class="pill" data-fit="contain">Contain (Fit inside)</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Background Color (Contain mode)</label>
+              <input type="color" id="socialBg" value="#0f172a" style="width:100%;height:38px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;" />
+            </div>
+            <button class="btn btn-primary btn-block" id="socialDownload">Download Social Image</button>
+          </div>
+          <div class="preview-box">
+            <canvas id="socialCanvas"></canvas>
+            <p id="socialPlaceholder" style="color:var(--text-light);font-size:0.9rem;">Upload an image to preview your social media post.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. BULK IMAGE RESIZER (#bulk) -->
+    <section id="view-bulk" class="view-section tool-page">
+      <div class="container">
+        <div class="tool-header">
+          <div>
+            <a href="#home" class="back-link">← Back to Home</a>
+            <h1>Bulk Image Resizer</h1>
+            <p>Upload multiple images, batch resize them locally, and download each individually.</p>
+          </div>
+          <label class="btn btn-primary btn-sm">Add Multiple Images<input type="file" id="bulkFile" accept="image/jpeg,image/png,image/webp" multiple hidden /></label>
+        </div>
+        <div class="error-banner" id="bulkError"></div>
+        <div class="panel" style="flex-direction:row;flex-wrap:wrap;align-items:flex-end;">
+          <div class="form-group" style="flex:1;min-width:140px;">
+            <label>Max Width (px)</label>
+            <input type="number" id="bulkW" class="input" value="1280" min="50" />
+          </div>
+          <div class="form-group" style="flex:1;min-width:140px;">
+            <label>Max Height (px)</label>
+            <input type="number" id="bulkH" class="input" value="1280" min="50" />
+          </div>
+          <div class="form-group" style="flex:1;min-width:140px;">
+            <label>Output Format</label>
+            <select id="bulkFormat" class="select">
+              <option value="image/jpeg">JPEG (.jpg)</option>
+              <option value="image/png">PNG (.png)</option>
+              <option value="image/webp">WebP (.webp)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="bulkProcessBtn">Batch Resize All</button>
+          <button class="btn btn-secondary" id="bulkClearBtn">Clear</button>
+        </div>
+        <div class="bulk-grid" id="bulkGrid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       FOOTER
+       ====================================================================== -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom:0.6rem;">
+            <span class="brand-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4"><rect x="3" y="3" width="12" height="12" rx="2.5"></rect><path d="M9 19v1a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1"></path></svg>
+            </span>
+            <span>PIX<span class="brand-accent">ORA</span></span>
+          </div>
+          <p style="font-size:0.86rem;color:var(--text-muted);max-width:260px;">Every Image. Perfectly Sized. 100% browser-based Canvas image tools with zero server uploads.</p>
+        </div>
+        <div>
+          <h4>All Tools</h4>
+          <div class="footer-links">
+            <a href="#resizer">Image Resizer</a>
+            <a href="#compressor">Image Compressor</a>
+            <a href="#converter">Image Converter</a>
+            <a href="#cropper">Image Cropper</a>
+            <a href="#passport">Passport Photo Resizer</a>
+            <a href="#social">Social Media Resizer</a>
+            <a href="#bulk">Bulk Image Resizer</a>
+          </div>
+        </div>
+        <div>
+          <h4>SEO Files</h4>
+          <div style="display:flex;flex-direction:column;gap:0.45rem;">
+            <button class="footer-btn" onclick="openSeoModal('sitemap')">View sitemap.xml</button>
+            <button class="footer-btn" onclick="openSeoModal('robots')">View robots.txt</button>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year"></span> PIXORA. Free Online Image Tools.</span>
+        <span>All image processing happens locally inside your browser.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SEO Modal -->
+  <div class="modal-backdrop" id="seoModal">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="seoModalTitle">sitemap.xml</strong>
+        <button class="btn btn-secondary btn-sm" onclick="closeSeoModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="preset-pills">
+          <button class="pill" id="tabSitemap" onclick="openSeoModal('sitemap')">sitemap.xml</button>
+          <button class="pill" id="tabRobots" onclick="openSeoModal('robots')">robots.txt</button>
+        </div>
+        <pre id="seoModalContent"></pre>
+        <button class="btn btn-primary btn-sm" onclick="copySeoContent()">Copy Content</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       JAVASCRIPT: ROUTING, CANVAS TOOLS & UTILITIES
+       ====================================================================== -->
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* --- 1. ROUTES & DYNAMIC SEO META --- */
+    const ROUTES = {
+      home: { title: 'PIXORA — Every Image. Perfectly Sized.', desc: 'Resize, Compress and Convert Images Online for Free. 100% browser-based Canvas processing.' },
+      resizer: { title: 'Image Resizer — Resize Images Online | PIXORA', desc: 'Resize JPG, PNG, and WebP images to custom dimensions with aspect ratio lock.' },
+      compressor: { title: 'Image Compressor — Reduce Image Size | PIXORA', desc: 'Compress images locally in KB/MB with a live quality slider and size comparison.' },
+      converter: { title: 'Image Converter — JPG, PNG & WebP | PIXORA', desc: 'Convert JPG to PNG, PNG to JPG, JPG to WebP, and PNG to WebP instantaneously.' },
+      cropper: { title: 'Image Cropper — Crop Photos Online | PIXORA', desc: 'Crop images with Square, Portrait, Landscape presets and exact pixel offsets.' },
+      passport: { title: 'Passport Photo Resizer — 300 DPI Presets | PIXORA', desc: 'India, US, UK, and Schengen passport photo resizer with background fill.' },
+      social: { title: 'Social Media Image Resizer | PIXORA', desc: 'One-click presets for Instagram, Facebook, YouTube, and WhatsApp.' },
+      bulk: { title: 'Bulk Image Resizer — Batch Resize | PIXORA', desc: 'Upload and batch resize multiple images inside your browser with individual downloads.' }
+    };
+
+    function navigateRoute() {
+      const hash = (window.location.hash || '#home').replace('#', '');
+      const route = ROUTES[hash] ? hash : 'home';
+
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('view-' + route);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-links a').forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + route);
+      });
+
+      document.title = ROUTES[route].title;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute('content', ROUTES[route].desc);
+
+      document.getElementById('mobileMenu').classList.remove('open');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('hashchange', navigateRoute);
+    window.addEventListener('load', navigateRoute);
+
+    document.getElementById('mobileToggle').addEventListener('click', () => {
+      document.getElementById('mobileMenu').classList.toggle('open');
+    });
+
+    function toggleFaq(btn) {
+      btn.parentElement.classList.toggle('open');
+    }
+
+    /* --- 2. SHARED HELPERS --- */
+    const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    let sharedImgData = null;
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return (bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 2) + ' ' + sizes[i];
+    }
+
+    function showError(id, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle('show', !!msg);
+    }
+
+    function extFromMime(mime) {
+      if (mime === 'image/jpeg') return 'jpg';
+      if (mime === 'image/webp') return 'webp';
+      return 'png';
+    }
+
+    function readImageFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!ALLOWED_TYPES.includes(file.type)) {
+          reject(new Error('Invalid file type. Please upload a JPG, PNG, or WebP image.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read image file.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Could not decode this image.'));
+          img.onload = () => resolve({
+            file,
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            dataUrl: reader.result,
+            imgEl: img,
+            width: img.naturalWidth,
+            height: img.naturalHeight
+          });
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function downloadCanvas(canvas, filename, mime, quality = 0.92) {
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, mime, mime === 'image/png' ? undefined : quality);
+    }
+
+    function baseName(name) {
+      return name.replace(/\.[^/.]+$/, '');
+    }
+
+    /* --- 3. HERO DROPZONE & QUICK PICKER --- */
+    const heroDrop = document.getElementById('heroDropzone');
+    const heroInput = document.getElementById('heroFileInput');
+    document.getElementById('heroBrowseBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      heroInput.click();
+    });
+    heroDrop.addEventListener('click', () => heroInput.click());
+    heroDrop.addEventListener('dragover', e => { e.preventDefault(); heroDrop.classList.add('dragover'); });
+    heroDrop.addEventListener('dragleave', () => heroDrop.classList.remove('dragover'));
+    heroDrop.addEventListener('drop', e => {
+      e.preventDefault();
+      heroDrop.classList.remove('dragover');
+      handleHeroFile(e.dataTransfer.files[0]);
+    });
+    heroInput.addEventListener('change', e => handleHeroFile(e.target.files[0]));
+
+    async function handleHeroFile(file) {
+      if (!file) return;
+      showError('heroError', '');
+      try {
+        sharedImgData = await readImageFile(file);
+        document.getElementById('quickThumb').src = sharedImgData.dataUrl;
+        document.getElementById('quickName').textContent = sharedImgData.name;
+        document.getElementById('quickInfo').textContent = `${sharedImgData.width} × ${sharedImgData.height} px • ${formatBytes(sharedImgData.size)}`;
+        document.getElementById('quickPicker').classList.add('show');
+      } catch (err) {
+        showError('heroError', err.message);
+      }
+    }
+
+    document.getElementById('quickClose').addEventListener('click', () => {
+      document.getElementById('quickPicker').classList.remove('show');
+    });
+
+    function openSharedIn(hash) {
+      if (!sharedImgData) return;
+      if (hash === '#resizer') setResizerImage(sharedImgData);
+      if (hash === '#compressor') setCompImage(sharedImgData);
+      if (hash === '#converter') setConvImage(sharedImgData);
+      if (hash === '#cropper') setCropImage(sharedImgData);
+      if (hash === '#passport') setPassImage(sharedImgData);
+      if (hash === '#social') setSocialImage(sharedImgData);
+      window.location.hash = hash;
+    }
+
+    /* --- 4. TOOL 1: IMAGE RESIZER --- */
+    let resizerImg = null;
+    const resizeW = document.getElementById('resizeW');
+    const resizeH = document.getElementById('resizeH');
+    const resizeLock = document.getElementById('resizeLock');
+    const resizerCanvas = document.getElementById('resizerCanvas');
+
+    function setResizerImage(data) {
+      resizerImg = data;
+      resizeW.value = data.width;
+      resizeH.value = data.height;
+      document.getElementById('resizeOrigDim').textContent = `${data.width} × ${data.height} px`;
+      document.getElementById('resizerPlaceholder').style.display = 'none';
+      resizerCanvas.style.display = 'block';
+      drawResizer();
+    }
+
+    function drawResizer() {
+      if (!resizerImg) return;
+      const w = Math.max(1, parseInt(resizeW.value || 1, 10));
+      const h = Math.max(1, parseInt(resizeH.value || 1, 10));
+      resizerCanvas.width = w;
+      resizerCanvas.height = h;
+      const ctx = resizerCanvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(resizerImg.imgEl, 0, 0, w, h);
+      document.getElementById('resizeNewDim').textContent = `${w} × ${h} px`;
+    }
+
+    document.getElementById('resizerFile').addEventListener('change', async e => {
+      showError('resizerError', '');
+      try { if (e.target.files[0]) setResizerImage(await readImageFile(e.target.files[0])); }
+      catch (err) { showError('resizerError', err.message); }
+    });
+    resizeW.addEventListener('input', () => {
+      if (resizerImg && resizeLock.checked) {
+        resizeH.value = Math.max(1, Math.round((resizeW.value / resizerImg.width) * resizerImg.height));
+      }
+      drawResizer();
+    });
+    resizeH.addEventListener('input', () => {
+      if (resizerImg && resizeLock.checked) {
+        resizeW.value = Math.max(1, Math.round((resizeH.value / resizerImg.height) * resizerImg.width));
+      }
+      drawResizer();
+    });
+    document.getElementById('resizeDownload').addEventListener('click', () => {
+      if (!resizerImg) return showError('resizerError', 'Please upload an image first.');
+      const mime = document.getElementById('resizeFormat').value;
+      downloadCanvas(resizerCanvas, `${baseName(resizerImg.name)}-${resizerCanvas.width}x${resizerCanvas.height}.${extFromMime(mime)}`, mime);
+    });
+
+    /* --- 5. TOOL 2: IMAGE COMPRESSOR --- */
+    let compImg = null;
+    let compBlobUrl = null;
+    function setCompImage(data) {
+      compImg = data;
+      document.getElementById('compOrigSize').textContent = formatBytes(data.size);
+      document.getElementById('compPlaceholder').style.display = 'none';
+      document.getElementById('compPreview').style.display = 'block';
+      runCompressor();
+    }
+
+    function runCompressor() {
+      if (!compImg) return;
+      const q = parseInt(document.getElementById('compQuality').value, 10);
+      document.getElementById('compQualityLabel').textContent = q + '%';
+      const mime = document.getElementById('compFormat').value;
+      const c = document.createElement('canvas');
+      c.width = compImg.width;
+      c.height = compImg.height;
+      const ctx = c.getContext('2d');
+      if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
+      ctx.drawImage(compImg.imgEl, 0, 0);
+      c.toBlob(blob => {
+        if (!blob) return;
+        if (compBlobUrl) URL.revokeObjectURL(compBlobUrl);
+        compBlobUrl = URL.createObjectURL(blob);
+        document.getElementById('compPreview').src = compBlobUrl;
+        document.getElementById('compNewSize').textContent = formatBytes(blob.size);
+        const pct = Math.round(((compImg.size - blob.size) / compImg.size) * 100);
+        document.getElementById('compSaved').textContent = pct >= 0 ? `-${pct}% saved` : `+${Math.abs(pct)}%`;
+      }, mime, q / 100);
+    }
+
+    document.getElementById('compFile').addEventListener('change', async e => {
+      showError('compError', '');
+      try { if (e.target.files[0]) setCompImage(await readImageFile(e.target.files[0])); }
+      catch (err) { showError('compError', err.message); }
+    });
+    document.getElementById('compQuality').addEventListener('input', runCompressor);
+    document.getElementById('compFormat').addEventListener('change', runCompressor);
+    document.getElementById('compDownload').addEventListener('click', () => {
+      if (!compBlobUrl || !compImg) return showError('compError', 'Please upload an image first.');
+      const mime = document.getElementById('compFormat').value;
+      const a = document.createElement('a');
+      a.href = compBlobUrl;
+      a.download = `${baseName(compImg.name)}-compressed.${extFromMime(mime)}`;
+      a.click();
+    });
+
+    /* --- 6. TOOL 3: IMAGE CONVERTER --- */
+    let convImg = null;
+    let convBlobUrl = null;
+    function setConvImage(data) {
+      convImg = data;
+      document.getElementById('convSrcFmt').textContent = extFromMime(data.type).toUpperCase();
+      document.getElementById('convPlaceholder').style.display = 'none';
+      document.getElementById('convPreview').style.display = 'block';
+      runConverter();
+    }
+
+    function runConverter() {
+      if (!convImg) return;
+      const mime = document.getElementById('convFormat').value;
+      const c = document.createElement('canvas');
+      c.width = convImg.width;
+      c.height = convImg.height;
+      const ctx = c.getContext('2d');
+      if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
+      ctx.drawImage(convImg.imgEl, 0, 0);
+      c.toBlob(blob => {
+        if (!blob) return;
+        if (convBlobUrl) URL.revokeObjectURL(convBlobUrl);
+        convBlobUrl = URL.createObjectURL(blob);
+        document.getElementById('convPreview').src = convBlobUrl;
+        document.getElementById('convNewSize').textContent = formatBytes(blob.size);
+      }, mime, 0.92);
+    }
+
+    document.getElementById('convFile').addEventListener('change', async e => {
+      showError('convError', '');
+      try { if (e.target.files[0]) setConvImage(await readImageFile(e.target.files[0])); }
+      catch (err) { showError('convError', err.message); }
+    });
+    document.getElementById('convFormat').addEventListener('change', runConverter);
+    document.getElementById('convDownload').addEventListener('click', () => {
+      if (!convBlobUrl || !convImg) return showError('convError', 'Please upload an image first.');
+      const mime = document.getElementById('convFormat').value;
+      const a = document.createElement('a');
+      a.href = convBlobUrl;
+      a.download = `${baseName(convImg.name)}-converted.${extFromMime(mime)}`;
+      a.click();
+    });
+
+    /* --- 7. TOOL 4: IMAGE CROPPER --- */
+    let cropImg = null;
+    const cropCanvas = document.getElementById('cropCanvas');
+    const cropX = document.getElementById('cropX');
+    const cropY = document.getElementById('cropY');
+    const cropW = document.getElementById('cropW');
+    const cropH = document.getElementById('cropH');
+
+    function setCropImage(data) {
+      cropImg = data;
+      const cw = Math.round(data.width * 0.7);
+      const ch = Math.round(data.height * 0.7);
+      cropX.value = Math.round((data.width - cw) / 2);
+      cropY.value = Math.round((data.height - ch) / 2);
+      cropW.value = cw;
+      cropH.value = ch;
+      document.getElementById('cropPlaceholder').style.display = 'none';
+      cropCanvas.style.display = 'block';
+      drawCrop();
+    }
+
+    function drawCrop() {
+      if (!cropImg) return;
+      const x = Math.max(0, parseInt(cropX.value || 0, 10));
+      const y = Math.max(0, parseInt(cropY.value || 0, 10));
+      const w = Math.max(10, Math.min(cropImg.width - x, parseInt(cropW.value || 10, 10)));
+      const h = Math.max(10, Math.min(cropImg.height - y, parseInt(cropH.value || 10, 10)));
+      cropCanvas.width = w;
+      cropCanvas.height = h;
+      const ctx = cropCanvas.getContext('2d');
+      ctx.drawImage(cropImg.imgEl, x, y, w, h, 0, 0, w, h);
+    }
+
+    document.querySelectorAll('#cropPresets .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#cropPresets .pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (!cropImg || btn.dataset.ratio === 'free') return;
+        const [rw, rh] = btn.dataset.ratio.split(':').map(Number);
+        let w = parseInt(cropW.value, 10);
+        let h = Math.round(w / (rw / rh));
+        if (h > cropImg.height) { h = cropImg.height; w = Math.round(h * (rw / rh)); }
+        cropW.value = w;
+        cropH.value = h;
+        drawCrop();
+      });
+    });
+
+    [cropX, cropY, cropW, cropH].forEach(inp => inp.addEventListener('input', drawCrop));
+    document.getElementById('cropFile').addEventListener('change', async e => {
+      showError('cropError', '');
+      try { if (e.target.files[0]) setCropImage(await readImageFile(e.target.files[0])); }
+      catch (err) { showError('cropError', err.message); }
+    });
+    document.getElementById('cropDownload').addEventListener('click', () => {
+      if (!cropImg) return showError('cropError', 'Please upload an image first.');
+      downloadCanvas(cropCanvas, `${baseName(cropImg.name)}-cropped.${extFromMime(cropImg.type)}`, cropImg.type);
+    });
+
+    /* --- 8. TOOL 5: PASSPORT PHOTO RESIZER --- */
+    let passImg = null;
+    const passCanvas = document.getElementById('passCanvas');
+    const passPreset = document.getElementById('passPreset');
+    const passW = document.getElementById('passW');
+    const passH = document.getElementById('passH');
+    const passBg = document.getElementById('passBg');
+
+    function setPassImage(data) {
+      passImg = data;
+      document.getElementById('passPlaceholder').style.display = 'none';
+      passCanvas.style.display = 'block';
+      drawPass();
+    }
+
+    function drawPass() {
+      if (!passImg) return;
+      const w = Math.max(50, parseInt(passW.value || 413, 10));
+      const h = Math.max(50, parseInt(passH.value || 531, 10));
+      passCanvas.width = w;
+      passCanvas.height = h;
+      const ctx = passCanvas.getContext('2d');
+      ctx.fillStyle = passBg.value;
+      ctx.fillRect(0, 0, w, h);
+      const scale = Math.max(w / passImg.width, h / passImg.height);
+      const dw = passImg.width * scale;
+      const dh = passImg.height * scale;
+      ctx.drawImage(passImg.imgEl, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    }
+
+    passPreset.addEventListener('change', () => {
+      if (passPreset.value !== 'custom') {
+        const [w, h] = passPreset.value.split('x');
+        passW.value = w;
+        passH.value = h;
+      }
+      drawPass();
+    });
+    [passW, passH, passBg].forEach(el => el.addEventListener('input', drawPass));
+    document.getElementById('passFile').addEventListener('change', async e => {
+      showError('passError', '');
+      try { if (e.target.files[0]) setPassImage(await readImageFile(e.target.files[0])); }
+      catch (err) { showError('passError', err.message); }
+    });
+    document.getElementById('passDownload').addEventListener('click', () => {
+      if (!passImg) return showError('passError', 'Please upload a photo first.');
+      downloadCanvas(passCanvas, `${baseName(passImg.name)}-passport-${passCanvas.width}x${passCanvas.height}.jpg`, 'image/jpeg', 0.95);
+    });
+
+    /* --- 9. TOOL 6: SOCIAL MEDIA RESIZER --- */
+    let socialImg = null;
+    let socialFit = 'cover';
+    const socialCanvas = document.getElementById('socialCanvas');
+    const socialPreset = document.getElementById('socialPreset');
+    const socialBg = document.getElementById('socialBg');
+
+    function setSocialImage(data) {
+      socialImg = data;
+      document.getElementById('socialPlaceholder').style.display = 'none';
+      socialCanvas.style.display = 'block';
+      drawSocial();
+    }
+
+    function drawSocial() {
+      if (!socialImg) return;
+      const [w, h] = socialPreset.value.split('x').map(Number);
+      socialCanvas.width = w;
+      socialCanvas.height = h;
+      const ctx = socialCanvas.getContext('2d');
+      ctx.fillStyle = socialBg.value;
+      ctx.fillRect(0, 0, w, h);
+      const scale = socialFit === 'cover'
+        ? Math.max(w / socialImg.width, h / socialImg.height)
+        : Math.min(w / socialImg.width, h / socialImg.height);
+      const dw = socialImg.width * scale;
+      const dh = socialImg.height * scale;
+      ctx.drawImage(socialImg.imgEl, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    }
+
+    document.querySelectorAll('#socialFitPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#socialFitPills .pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        socialFit = btn.dataset.fit;
+        drawSocial();
+      });
+    });
+    socialPreset.addEventListener('change', drawSocial);
+    socialBg.addEventListener('input', drawSocial);
+    document.getElementById('socialFile').addEventListener('change', async e => {
+      showError('socialError', '');
+      try { if (e.target.files[0]) setSocialImage(await readImageFile(e.target.files[0])); }
+      catch (err) { showError('socialError', err.message); }
+    });
+    document.getElementById('socialDownload').addEventListener('click', () => {
+      if (!socialImg) return showError('socialError', 'Please upload an image first.');
+      downloadCanvas(socialCanvas, `${baseName(socialImg.name)}-${socialPreset.value}.jpg`, 'image/jpeg', 0.92);
+    });
+
+    /* --- 10. TOOL 7: BULK IMAGE RESIZER --- */
+    let bulkItems = [];
+    const bulkGrid = document.getElementById('bulkGrid');
+
+    function renderBulk() {
+      bulkGrid.innerHTML = '';
+      bulkItems.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bulk-card';
+        card.innerHTML = `
+          <div class="bulk-card-top">
+            <img src="${item.data.dataUrl}" alt="${item.data.name}" />
+            <div style="min-width:0;flex:1;">
+              <div class="bulk-name">${item.data.name}</div>
+              <div class="bulk-meta">${item.data.width}×${item.data.height} • ${formatBytes(item.data.size)}</div>
+              ${item.done ? `<div class="bulk-meta" style="color:var(--success);font-weight:700;">→ ${item.newW}×${item.newH} • ${formatBytes(item.newSize)}</div>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.74rem;font-weight:700;color:${item.done ? 'var(--success)' : 'var(--text-light)'};">${item.done ? 'READY' : 'PENDING'}</span>
+            ${item.done ? `<a class="btn btn-primary btn-sm" href="${item.url}" download="${item.outName}">Download</a>` : ''}
+          </div>
+        `;
+        bulkGrid.appendChild(card);
+      });
+    }
+
+    document.getElementById('bulkFile').addEventListener('change', async e => {
+      showError('bulkError', '');
+      for (const f of Array.from(e.target.files)) {
+        try {
+          const data = await readImageFile(f);
+          bulkItems.push({ data, done: false });
+        } catch (err) {
+          showError('bulkError', err.message);
+        }
+      }
+      renderBulk();
+    });
+
+    document.getElementById('bulkClearBtn').addEventListener('click', () => {
+      bulkItems.forEach(it => it.url && URL.revokeObjectURL(it.url));
+      bulkItems = [];
+      renderBulk();
+    });
+
+    document.getElementById('bulkProcessBtn').addEventListener('click', async () => {
+      if (!bulkItems.length) return showError('bulkError', 'Please add at least one image.');
+      const maxW = Math.max(50, parseInt(document.getElementById('bulkW').value || 1280, 10));
+      const maxH = Math.max(50, parseInt(document.getElementById('bulkH').value || 1280, 10));
+      const mime = document.getElementById('bulkFormat').value;
+
+      for (const item of bulkItems) {
+        const scale = Math.min(maxW / item.data.width, maxH / item.data.height, 1);
+        const nw = Math.max(1, Math.round(item.data.width * scale));
+        const nh = Math.max(1, Math.round(item.data.height * scale));
+        const c = document.createElement('canvas');
+        c.width = nw;
+        c.height = nh;
+        const ctx = c.getContext('2d');
+        if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, nw, nh); }
+        ctx.drawImage(item.data.imgEl, 0, 0, nw, nh);
+        await new Promise(res => c.toBlob(blob => {
+          if (item.url) URL.revokeObjectURL(item.url);
+          item.url = URL.createObjectURL(blob);
+          item.newSize = blob.size;
+          item.newW = nw;
+          item.newH = nh;
+          item.outName = `${baseName(item.data.name)}-${nw}x${nh}.${extFromMime(mime)}`;
+          item.done = true;
+          res();
+        }, mime, 0.88));
+      }
+      renderBulk();
+    });
+
+    /* --- 11. SEO MODAL (SITEMAP & ROBOTS) --- */
+    const SITEMAP_TXT = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://shivaywebsbuilder-coder.github.io/Img/#home</loc></url>
+  <url><loc>https://shivaywebsbuilder-coder.github.io/Img/#resizer</loc></url>
+  <url><loc>https://shivaywebsbuilder-coder.github.io/Img/#compressor</loc></url>
+  <url><loc>https://shivaywebsbuilder-coder.github.io/Img/#converter</loc></url>
+  <url><loc>https://shivaywebsbuilder-coder.github.io/Img/#cropper</loc></url>
+  <url><loc>https://shivaywebsbuilder-coder.github.io/Img/#passport</loc></url>
+  <url><loc>https://shivaywebsbuilder-coder.github.io/Img/#social</loc></url>
+  <url><loc>https://shivaywebsbuilder-coder.github.io/Img/#bulk</loc></url>
+</urlset>`;
+
+    const ROBOTS_TXT = `User-agent: *\nAllow: /\nSitemap: https://shivaywebsbuilder-coder.github.io/Img/sitemap.xml`;
+
+    function openSeoModal(tab) {
+      document.getElementById('seoModal').classList.add('open');
+      document.getElementById('seoModalTitle').textContent = tab === 'sitemap' ? 'sitemap.xml' : 'robots.txt';
+      document.getElementById('seoModalContent').textContent = tab === 'sitemap' ? SITEMAP_TXT : ROBOTS_TXT;
+      document.getElementById('tabSitemap').classList.toggle('active', tab === 'sitemap');
+      document.getElementById('tabRobots').classList.toggle('active', tab === 'robots');
+    }
+
+    function closeSeoModal() {
+      document.getElementById('seoModal').classList.remove('open');
+    }
+
+    function copySeoContent() {
+      const text = document.getElementById('seoModalContent').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+  </script>
+</body>
+</html>
